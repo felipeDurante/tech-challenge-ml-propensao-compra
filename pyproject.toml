@@ -1,0 +1,36 @@
+
+
+[project]
+name = "propensao-compra"
+version = "0.1.0"
+description = "Pipeline de machine learning para propensao de compra em e-commerce."
+readme = "README.md"
+requires-python = ">=3.12.10"
+dependencies = [
+    "pandas (>=3.1.1,<4.0.0)",
+    "dvc (>=3.67.1,<4.0.0)",
+    "mlflow (>=3.18.0,<4.0.0)",
+    "scikit-learn (>=1.9.1,<2.0.0)",
+    "kagglehub (>=1.0.3,<2.0.0)",
+    "ipykernel (>=7.4.0,<8.0.0)",
+]
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.17.6,<0.18.0)",
+    "pytest (>=9.2.0,<10.0.0)",
+]
+
+[build-system]
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "propensao_compra", from = "src" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
