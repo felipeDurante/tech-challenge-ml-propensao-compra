@@ -40,6 +40,22 @@ poetry run pytest
 poetry run ruff check .
 ```
 
+## API
+
+Inicie a API localmente com:
+
+```powershell
+poetry run uvicorn propensao_compra.api.main:app --reload
+```
+
+A documentacao interativa fica em `http://127.0.0.1:8000/docs`. O endpoint
+`GET /health` verifica se a aplicacao esta ativa e `POST /predict` recebe os
+atributos da sessao para estimar `{"Revenue": true | false}`.
+
+Por padrao, a API carrega automaticamente o modelo MLflow mais recente salvo em
+`models/`. Para apontar explicitamente para outro diretorio ou URI de modelo,
+defina a variavel de ambiente `MODEL_PATH`.
+
 ## Selecao e avaliacao de modelos
 
 A metrica principal para tuning e selecao e **Average Precision (AP)**. A classe
@@ -51,7 +67,7 @@ O notebook usa validacao cruzada estratificada nos dados de treino para selecion
 o modelo e seus hiperparametros. O conjunto de teste fica reservado para a avaliacao
 final. Acuracia, acuracia balanceada, precisao, recall e F1 continuam sendo
 registrados como metricas complementares. O MLflow registra cada tentativa de
-tuning, as metricas de validacao cruzada e o modelo selecionado. O melhor modelo
+tuning, as metricas de validacao cruzada e o modelo     selecionado. O melhor modelo
 tambem e salvo localmente no formato MLflow em `models/`, com o ID da execucao
 do MLflow no nome do diretorio para manter cada versao.
 
