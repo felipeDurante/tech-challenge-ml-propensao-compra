@@ -27,11 +27,46 @@ no comportamento de navegacao em um e-commerce.
 
 ## Configuracao local
 
-Requer Python 3.10 ou superior.
+Requer Python 3.12 ou superior.
 
 ```powershell
 poetry install
 ```
+
+## Variaveis de ambiente
+
+As configuracoes locais ficam centralizadas em um arquivo `.env` na raiz do
+projeto, que e ignorado pelo Git (`.gitignore`) para evitar o versionamento de
+credenciais ou caminhos locais. Apenas o modelo `.env.example` fica disponivel
+no repositorio.
+
+1. Crie seu arquivo `.env` local a partir do exemplo versionado:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+No Linux ou macOS:
+
+```bash
+cp .env.example .env
+```
+
+2. Ajuste no `.env` os valores necessarios para o seu ambiente:
+
+- **Aplicacao / API** (`APP_NAME`, `APP_VERSION`, `API_HOST`, `API_PORT`):
+  metadados e endereco/porta de execucao da API.
+- **Inferencia de modelo** (`MODEL_PATH`, `MODELS_DIR`): diretorio padrao de
+  modelos (`models`) ou caminho/URI explicito de um artefato MLflow especifico.
+- **Dados e treinamento** (`RAW_DATASET_PATH`, `PROCESSED_DATA_PATH`,
+  `TARGET_COLUMN`, `KAGGLE_DATASET_HANDLE`): caminhos das particoes de dados,
+  coluna alvo e identificador do dataset no Kaggle.
+- **Rastreamento (MLflow)** (`MLFLOW_TRACKING_URI`, `MLFLOW_EXPERIMENT_NAME`):
+  URI do servidor/banco de rastreamento e nome do experimento.
+
+Nunca adicione segredos ou tokens reais ao `.env.example`. Caso adicione uma
+nova variavel ao projeto, registre no `.env.example` apenas a chave com um valor
+padrao seguro ou vazio.
 
 ## Comandos de qualidade
 
@@ -42,10 +77,10 @@ poetry run ruff check .
 
 ## API
 
-Inicie a API localmente com:
+Inicie a API localmente carregando as variaveis do `.env`:
 
 ```powershell
-poetry run uvicorn propensao_compra.api.main:app --reload
+poetry run uvicorn propensao_compra.api.main:app --reload --env-file .env
 ```
 
 A documentacao interativa fica em `http://127.0.0.1:8000/docs`. O endpoint
@@ -54,7 +89,27 @@ atributos da sessao para estimar `{"Revenue": true | false}`.
 
 Por padrao, a API carrega automaticamente o modelo MLflow mais recente salvo em
 `models/`. Para apontar explicitamente para outro diretorio ou URI de modelo,
-defina a variavel de ambiente `MODEL_PATH`.
+defina a variavel de ambiente `MODEL_PATH` (no `.env` ou no ambiente de
+execucao).
+
+Para executar a API em Docker, informe o arquivo `.env` (ou variaveis via `-e`)
+e monte o diretorio local de modelos:
+
+```powershell
+docker build -t propensao-compra-api .
+docker run --rm `
+  --env-file .env `
+  --read-only `
+  --cap-drop=ALL `
+  --security-opt=no-new-privileges:true `
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m `
+  -p 8000:8000 `
+  -v "${PWD}/models:/app/models:ro" `
+  propensao-compra-api
+```
+
+O container inicia mesmo sem um modelo montado, mas `POST /predict` retorna
+`503` ate que um modelo MLflow esteja disponivel.
 
 ## Selecao e avaliacao de modelos
 
@@ -92,5 +147,4 @@ adicione ao repositorio.
 
 Dados e modelos gerados nao devem ser adicionados diretamente ao Git. O notebook
 usa MLflow localmente com SQLite (`mlflow.db`) e artefatos em `mlartifacts/`; ambos
-sao ignorados pelo Git. O versionamento de dados com DVC e a execucao em Docker
-serao integrados ao pipeline do projeto.
+sao ignorados pelo Git. O versionamento de dados e feito com DVC.

@@ -16,6 +16,7 @@ dependencies = [
     "pydantic (>=2.0,<3.0)",
     "fastapi (>=0.165.0,<0.166.0)",
     "uvicorn[standard] (>=0.55.0,<0.56.0)",
+    "pydantic-settings (>=2.16.3,<3.0.0)",
 ]
 
 [dependency-groups]
@@ -35,5 +36,13 @@ packages = [{ include = "propensao_compra", from = "src" }]
 testpaths = ["tests"]
 
 [tool.ruff]
+target-version = "py312"
 line-length = 100
 src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

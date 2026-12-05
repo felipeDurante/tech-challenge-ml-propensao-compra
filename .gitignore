@@ -25,3 +25,9 @@ mlflow.db-shm
 mlflow.db-wal
 .dvc/cache/
 .dvc/tmp/
+
+
+# Variaveis de ambiente locais e segredos
+.env
+.env.*
+!.env.example
