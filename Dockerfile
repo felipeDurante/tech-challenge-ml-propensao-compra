@@ -13,7 +13,7 @@ RUN python -m venv "$POETRY_HOME" \
 
 WORKDIR /app
 
-COPY pyproject.toml poe try.lock README.md ./
+COPY pyproject.toml poetry.lock README.md ./
 COPY src ./src
 
 RUN poetry install --only main --no-ansi

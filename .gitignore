@@ -10,6 +10,7 @@ dist/
 # Dados e artefatos gerados: versionar pelo DVC, nao pelo Git.
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/*.dvc
 data/interim/*
 !data/interim/.gitkeep
 data/processed/*
